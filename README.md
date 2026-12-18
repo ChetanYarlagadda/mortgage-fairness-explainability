@@ -1,6 +1,27 @@
-# Explainable and Fair Credit Decisions on HMDA Mortgage Data
+<!-- header:start -->
+<div align="center">
+
+<img src=".github/assets/banner.png" alt="Leaving race out does not make a model blind Denial models on 47,509 Arizona mortgage applications, explained with SHAP, audited with fairlearn." width="100%">
+
+<br>
 
 [![CI](https://github.com/ChetanYarlagadda/mortgage-fairness-explainability/actions/workflows/ci.yml/badge.svg)](https://github.com/ChetanYarlagadda/mortgage-fairness-explainability/actions/workflows/ci.yml)
+![model: LightGBM](https://img.shields.io/badge/model-LightGBM-1b1b1f?style=flat-square)
+![fairness: fairlearn](https://img.shields.io/badge/fairness-fairlearn-1b1b1f?style=flat-square)
+![explain: SHAP + LIME](https://img.shields.io/badge/explain-SHAP_%2B_LIME-1b1b1f?style=flat-square)
+![data: HMDA 2025](https://img.shields.io/badge/data-HMDA_2025-1b1b1f?style=flat-square)
+[![license: MIT](https://img.shields.io/badge/license-MIT-1b1b1f?style=flat-square)](LICENSE)
+
+**[Key findings](#key-findings)** · **[Results](#results)** · **[Method](#method)** · **[Limitations](#validation-and-limitations)**
+
+</div>
+<!-- header:end -->
+
+## What this is
+
+Lenders have to explain a mortgage denial and show that their models treat applicants fairly. This project builds a model that predicts denials from public application records, explains each prediction, and checks the results by race, ethnicity, sex and age.
+
+The model never sees race, yet **its inputs predict race** and it reproduces the Black-White gap in denial rates. Closing the approval gap costs **0.2 points of accuracy** but needs race at decision time, which US law generally does not allow. The gaps are associations, not proof of discrimination.
 
 **How well can mortgage denials be predicted without protected attributes, what drives the predictions, and does
 the resulting model treat groups of applicants differently?** This project trains denial models on 47,509
@@ -373,3 +394,9 @@ Code: MIT; see [LICENSE](LICENSE). Data: public HMDA data from the FFIEC; the ra
   Guestrin (2016), LIME; Krishna et al. (2022), the disagreement problem in explainable ML; Munnell et al. (1996),
   mortgage lending in Boston; Akiba et al. (2019), Optuna; Ke et al. (2017), LightGBM; Chen and Guestrin (2016),
   XGBoost; Prokhorenkova et al. (2018), CatBoost.
+
+---
+
+<div align="center">
+<sub>Built by <a href="https://chetansaiyarlagadda.com">Chetan Sai Yarlagadda</a> · <a href="https://github.com/ChetanYarlagadda">more projects</a></sub>
+</div>
