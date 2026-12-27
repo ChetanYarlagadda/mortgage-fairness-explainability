@@ -67,14 +67,23 @@ def sha256_of(path: Path) -> str:
 
 def download(raw_dir: Path, state: str = STATE, year: int = YEAR, loan_purpose: str = LOAN_PURPOSE,
              timeout: float = 300.0) -> Download:
-    """Download the CSV once (the API redirects to a static snapshot file); later calls reuse the local copy."""
+    """Download the CSV once (the API redirects to a static snapshot file); later calls reuse the local copy.
+
+    The local copy is hashed on every call: the recorded sha256 goes into run_metadata.json and into the cache keys of
+    the fitted models, so a file that changed since its download raises instead of being reported under the old hash.
+    """
     raw_dir.mkdir(parents=True, exist_ok=True)
     path = raw_dir / f"hmda_{year}_{state}_purpose{loan_purpose}.csv"
     meta_path = path.with_suffix(".json")
     url = csv_url(state, year, loan_purpose)
     if path.exists() and meta_path.exists():
         meta = json.loads(meta_path.read_text())
-        return Download(path=path, **{k: meta[k] for k in ("url", "final_url", "sha256", "n_bytes", "last_modified")})
+        actual = sha256_of(path)
+        if actual != meta["sha256"]:
+            raise RuntimeError(f"{path} changed since it was downloaded (sha256 {actual}, recorded {meta['sha256']}); "
+                               f"delete it and {meta_path.name} to download it again")
+        return Download(path=path, url=meta["url"], final_url=meta["final_url"], sha256=actual,
+                        n_bytes=int(meta["n_bytes"]), last_modified=meta["last_modified"])
     tmp = path.with_suffix(".part")
     with requests.get(url, stream=True, timeout=timeout, allow_redirects=True) as r:
         r.raise_for_status()

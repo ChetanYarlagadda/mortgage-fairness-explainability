@@ -286,7 +286,7 @@ indicator that is the same for almost every applicant.
 validation and the other three for training. Rotation 0 tunes and compares the models; its test fold is used once.
 The tuned LightGBM configuration is then refit in all five rotations (early stopping on each validation fold) to
 give out-of-fold scores, decisions and SHAP values for every application. Hyperparameters were tuned on rotation 0,
-whose training and validation folds overlap the other rotations' test folds; only the four tuned parameters are
+whose training and validation folds overlap the other rotations' test folds; only the six tuned parameters are
 shared this way.
 
 **Features.** Numeric fields are median-imputed (training medians) with a missing-value flag, categoricals become
@@ -354,7 +354,7 @@ pip install -r requirements.txt
 python scripts/run_pipeline.py            # downloads 63 MB once, then about 5 minutes on 2 CPU threads (CatBoost tuning 3 of them)
 python scripts/run_pipeline.py --quick    # smoke test on a 25% subsample with tiny budgets; outputs go to data/cache/smoke/
 python scripts/make_figures.py            # redraw figures from reports/results/
-pytest                                    # 13 tests on synthetic HMDA-like records
+pytest                                    # 15 tests on synthetic HMDA-like records
 ```
 
 Tuned models, cross-fitted outputs and LIME explanations are cached under keys of every setting that changes them

@@ -1,7 +1,10 @@
 """Population filter, API cross-check, HMDA code handling and the feature encoder."""
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+import pytest
 
 from mortfair import data as D
 from mortfair.features import FEATURES, Encoder, application_table, parse_dti
@@ -27,6 +30,37 @@ def test_filter_removes_out_of_scope_and_exempt_rows(raw: pd.DataFrame) -> None:
     assert len(pop) == len(raw) - 5
     assert steps.rows.is_monotonic_decreasing and steps.rows.iloc[0] == len(raw)
     assert not D.exempt_mask(pop).any()
+
+
+class _FakeResponse:
+    """The parts of a streamed requests response that ``download`` uses."""
+
+    url = "https://example.test/snapshot.csv"
+    headers = {"Last-Modified": "Tue, 21 Jul 2026 21:35:41 GMT"}
+
+    def __enter__(self) -> "_FakeResponse":
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def raise_for_status(self) -> None:
+        return None
+
+    def iter_content(self, size: int) -> list[bytes]:
+        return [b"activity_year,lei\n", b"2025,LENDER_A\n"]
+
+
+def test_download_reuses_only_an_unchanged_local_copy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = []
+    monkeypatch.setattr(D.requests, "get", lambda url, **kw: calls.append(url) or _FakeResponse())
+    first = D.download(tmp_path)
+    assert D.download(tmp_path) == first and len(calls) == 1  # cached, with the same values and types
+    assert first.n_bytes == first.path.stat().st_size and first.sha256 == D.sha256_of(first.path)
+    first.path.write_bytes(first.path.read_bytes()[:-5])  # truncated after the download
+    with pytest.raises(RuntimeError, match="changed since it was downloaded"):
+        D.download(tmp_path)
+    assert len(calls) == 1  # the local file is reported, not silently replaced
 
 
 def test_crosscheck_counts_and_sums(raw: pd.DataFrame) -> None:
